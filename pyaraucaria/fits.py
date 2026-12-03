@@ -336,3 +336,22 @@ def array_random_subset_2d(array, size: int, replace: bool = False):
     row_indices = np.random.choice(nrows, size=size, replace=replace)
     col_indices = np.random.choice(ncols, size=size, replace=replace)
     return array[row_indices, col_indices]
+
+
+def read_data_from_fits_file(file: str, only_hdr: bool = False) -> Optional[Dict]:
+    try:
+        if not os.path.exists(file) and os.path.exists(f'{file}.fz'):
+            file = f'{file}.fz'
+        with fits.open(file) as hdul:
+            hdu = hdul[0]
+            if hdu.header.get('NAXIS', 0) == 0 and len(hdul) > 1 \
+                    and isinstance(hdul[1], fits.CompImageHDU):
+                hdu = hdul[1]
+            head = hdu.header
+            if only_hdr:
+                arr = None
+            else:
+                arr = np.asarray(hdu.data)
+        return {'header': head, 'array': arr}
+    except OSError:
+        return None
