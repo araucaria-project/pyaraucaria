@@ -3,7 +3,7 @@ import os
 from typing import List, Tuple, Dict, Optional
 import numpy
 import numpy as np
-from astropy.io import fits
+from pyaraucaria.fits import read_data_from_fits_file
 import scipy
 from scipy.optimize import curve_fit
 from matplotlib.figure import Figure
@@ -61,8 +61,13 @@ class Focus:
         sharpness_list_ret = []
 
         for my_iter, f_file in enumerate(list_a):
-            hdu = fits.open(f_file)
-            hdr = hdu[0].header
+
+            fits_data = read_data_from_fits_file(file=f_file)
+            if fits_data is None:
+                continue
+            data = fits_data['array']
+            hdr = fits_data['header']
+
             if focus_list is None:
                 focus = hdr[focus_keyword]
 
@@ -71,7 +76,6 @@ class Focus:
             if range is not None:
                 if focus < range[0] or focus > range[1]:
                     continue
-            data = hdu[0].data
 
             edge_rows = int(data.shape[0] * float(crop) / 100.)
             edge_cols = int(data.shape[1] * float(crop) / 100.)
@@ -98,7 +102,6 @@ class Focus:
             if sharpness:
                 focus_list_ret.append(float(focus))
                 sharpness_list_ret.append(float(sharpness))
-            hdu.close()
 
         return focus_list_ret, sharpness_list_ret
 
