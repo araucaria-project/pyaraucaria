@@ -6,7 +6,7 @@ import numpy as np
 from pyaraucaria.fits import read_data_from_fits_file
 import scipy
 from scipy.optimize import curve_fit
-import matplotlib.pyplot as plt
+from matplotlib.figure import Figure
 from pyaraucaria.ffs import FFS
 
 
@@ -207,22 +207,23 @@ class Focus:
                          "sharpness_values": sharpness_list_ret, "fit_x": x, "fit_y": y}
 
         if chart_path:
-            plt.plot(calc_metadata['fit_x'], calc_metadata['fit_y'])
-            plt.plot(
+            fig = Figure()
+            ax = fig.add_subplot()
+            ax.plot(calc_metadata['fit_x'], calc_metadata['fit_y'])
+            ax.plot(
                 [max_sharpness_focus, max_sharpness_focus],
                 [min(calc_metadata['fit_y']), max(calc_metadata['fit_y'])],
                 c='green'
             )
-            plt.scatter(calc_metadata['focus_values'], calc_metadata['sharpness_values'], c='red')
-            plt.title(
+            ax.scatter(calc_metadata['focus_values'], calc_metadata['sharpness_values'], c='red')
+            ax.set_title(
                 f'Focus: {max_sharpness_focus},'
                 f' done: {datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M:%S")},'
                 f' method: {method}'
             )
             try:
-                plt.savefig(chart_path)
+                fig.savefig(chart_path)
             except OSError:
                 pass
-            plt.close()
 
         return max_sharpness_focus, calc_metadata
